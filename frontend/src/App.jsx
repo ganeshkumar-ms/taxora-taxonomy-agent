@@ -134,7 +134,7 @@ function formatSmartTitle(text, fileName) {
   text = _stripGreetingPrefix(text)
   // 1. If user attached a file, clean file name
   if (fileName) {
-    const base = fileName.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim()
+    const base = fileName.replace(/\.[^/.]+$/, '').replace(/^\d+[_-]+/, '').replace(/[-_]+/g, ' ').trim()
     if (base) {
       const formatted = base.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
       return shorten(formatted, 42)
@@ -180,6 +180,7 @@ function titleFromResult(result) {
 // Automatically keeps the chat title relevant to what the conversation is about,
 // unless the user manually renamed the chat.
 function autoTitle(session, result, latestUserText = '', latestFileName = '') {
+  if (result && (result.rejected || result.rejection_details || result.guardrails?.status === 'BLOCKED')) return { title: _stripGreetingPrefix('', result), hasTopicTitle: true }
   if (session.titleLocked) return {}
 
   // 1. If we got a classification result, always title the chat after the classified taxonomy topic
