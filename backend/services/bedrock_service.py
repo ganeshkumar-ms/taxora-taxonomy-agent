@@ -59,6 +59,7 @@ When the user provides actual text or an uploaded file from ANY industry or doma
 Respond with ONLY this JSON:
 {
   "type": "classification",
+  "primary_topic": "<Concise 2-4 word taxonomy topic title, e.g. Retail Banking Taxonomy — never copy the filename or a greeting>",
   "primary": {
     "domain": "Actual Broad Industry or Domain of the document (e.g. Education & Study Materials, Software Engineering & IT, Healthcare & Medicine, Banking & Finance, Legal & Judiciary, Human Resources, Travel & Transportation)",
     "sub_domain": "Actual Sector or Sub-Domain of the document (e.g. Technical & API Study Guides, Web & Backend Development, Clinical Diagnostics, Payment Instruments, Civil Affidavits, Recruitment & Resumes)",
