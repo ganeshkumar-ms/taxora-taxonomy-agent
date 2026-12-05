@@ -301,7 +301,6 @@ function buildHistory(messages) {
   return result
 }
 
-export default 
 function GuardrailAlertCard({ data, guardrails }) {
   const rd = data?.rejection_details || {};
   const g = guardrails || data?.guardrails || {};
@@ -397,7 +396,7 @@ function GuardrailAlertCard({ data, guardrails }) {
   );
 }
 
-function App() {
+export default function App() {
   const [page, setPage] = useState('home') // 'home' | 'chat'
   const [sessions, setSessions] = useState(() => loadSessions())
   // null while on the chat page = a blank draft conversation (not stored yet)
