@@ -623,7 +623,7 @@ def classify(text: str, conversation_history: list) -> dict:
         modelId=MODEL_ID,
         system=[{'text': SYSTEM_PROMPT}],
         messages=sanitized,
-        inferenceConfig={'maxTokens': 2600, 'temperature': 0.1}
+        inferenceConfig={'maxTokens': 2600, 'temperature': 0.0}
     )
 
     raw = response['output']['message']['content'][0]['text']
