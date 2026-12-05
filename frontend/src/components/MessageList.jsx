@@ -60,8 +60,110 @@ function AiChatBubble({ msg, onOpenDocument }) {
   const docMeta = msg.document_metadata
   const guardrails = msg.guardrails
   const isFraudBlocked = guardrails?.status === 'BLOCKED_FRAUD_ANOMALY'
-  const isBlocked = Boolean(guardrails?.status && (guardrails.status === 'BLOCKED' || guardrails.status.startsWith('BLOCKED')))
+  const isBlocked = Boolean(
+    msg.rejected ||
+    msg.rejection_details ||
+    msg.guardrail_status === 'BLOCKED' ||
+    (guardrails?.status && (guardrails.status === 'BLOCKED' || guardrails.status.startsWith('BLOCKED')))
+  )
   const isRedacted = !isBlocked && (guardrails?.status === 'REDACTED' || (guardrails?.redacted_count || 0) > 0)
+
+  if (isBlocked) {
+    const rd = msg.rejection_details || {}
+    const g = guardrails || {}
+    const action = g.action || ''
+    const defaultTitle = action === 'BLOCKED_PROMPT_INJECTION'
+      ? 'Prompt Injection Detected'
+      : action === 'BLOCKED_SENSITIVE_CREDENTIALS'
+        ? 'Sensitive Credentials Detected'
+        : action === 'BLOCKED_UNWANTED_CONTENT'
+          ? 'Unsafe Request Blocked'
+          : 'Security Policy Violation'
+    const rawTitle = rd.title || g.triggered_rule || defaultTitle
+    const fname = rd.filename || msg.document?.filename || docMeta?.filename || ''
+    const title = fname ? `File Not Accepted — ${rawTitle}` : rawTitle
+    const code = 'BLOCKED'
+    const rawReason = rd.reason || msg.content || 'This request could not be processed due to security policy.'
+    const reason = String(rawReason).replace(/^(?:Security(?:\s*&\s*Credential)?|AI Safety)\s+Guardrail\s+Block:\s*/i, '').trim()
+    const defaultFix = action === 'BLOCKED_PROMPT_INJECTION'
+      ? 'Remove embedded system instructions, hidden overrides, or encoded prompt directives and submit a clean request.'
+      : action === 'BLOCKED_SENSITIVE_CREDENTIALS'
+        ? 'Remove live API keys, private keys, or cloud credentials before submitting.'
+        : action === 'BLOCKED_UNWANTED_CONTENT'
+          ? 'Rephrase your request to focus on legitimate business document analysis or communication.'
+          : ''
+    const fix = rd.how_to_fix || defaultFix
+    const sizeBytes = rd.size_bytes ?? msg.document?.size ?? docMeta?.size_bytes
+    const sizeLabel = typeof sizeBytes === 'number'
+      ? (sizeBytes < 1024 ? `${sizeBytes} B` : sizeBytes < 1048576 ? `${(sizeBytes / 1024).toFixed(1)} KB` : `${(sizeBytes / 1048576).toFixed(2)} MB`)
+      : ''
+
+    return (
+      <div className="bubble ai">
+        <div className="guardrailAlertCard" style={{
+          border: '1px solid rgba(248, 113, 113, 0.42)',
+          background: 'linear-gradient(135deg, rgba(127, 29, 29, 0.24), rgba(7, 24, 42, 0.95))',
+          borderRadius: '14px',
+          padding: '14px 16px',
+          color: '#eef6ff',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: '#fecaca' }}>
+              <span aria-hidden="true">🛡️</span>
+              <span>{title}</span>
+            </div>
+            <span style={{
+              fontSize: '10.5px',
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              padding: '2px 8px',
+              borderRadius: '999px',
+              background: 'rgba(248, 113, 113, 0.16)',
+              border: '1px solid rgba(248, 113, 113, 0.45)',
+              color: '#fca5a5',
+            }}>
+              {code}
+            </span>
+          </div>
+          {fname && (
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              alignSelf: 'flex-start',
+              fontSize: '11.5px',
+              padding: '3px 9px',
+              borderRadius: '8px',
+              background: 'rgba(15, 23, 42, 0.7)',
+              border: '1px solid rgba(148, 163, 184, 0.25)',
+              color: '#cbd5e1',
+            }}>
+              <span>📄 {fname}{sizeLabel ? ` · ${sizeLabel}` : ''}</span>
+            </div>
+          )}
+          <div style={{ fontSize: '13px', lineHeight: 1.55, color: '#e2e8f0' }}>
+            {reason}
+          </div>
+          {fix && (
+            <div style={{
+              fontSize: '12px',
+              lineHeight: 1.45,
+              color: '#bae6fd',
+              background: 'rgba(56, 189, 248, 0.08)',
+              borderLeft: '3px solid #38bdf8',
+              padding: '7px 10px',
+              borderRadius: '6px',
+            }}>
+              {fix}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   function handleDownloadMeta() {
     const filename = docMeta?.filename || 'document'
