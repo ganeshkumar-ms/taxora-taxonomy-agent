@@ -501,7 +501,7 @@ def _finalize_nova_pro_result(parsed: dict, guardrails_info: dict, memory_info: 
     return parsed
 
 
-def sanitize_chat_message(text: str, conversation_history: list = None) -> str:
+def sanitize_chat_message(text: str, conversation_history: list | None = None) -> str:
     if not text:
         return _pick_varied_response(GREETING_RESPONSES, conversation_history)
     t = text.strip()
