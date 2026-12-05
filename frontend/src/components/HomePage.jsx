@@ -26,7 +26,7 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
   const [showSeeMore, setShowSeeMore] = useState(false)
   const fileRef = useRef(null)
 
-  const visibleSessions = sessions.slice(0, 3)
+  const visibleSessions = showSeeMore ? sessions : sessions.slice(0, 3)
   const hasMore = sessions.length > 3
 
   function handleStart() {
@@ -50,7 +50,7 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
   }
 
   function handleSeeMore() {
-    setShowSeeMore(true)
+    setShowSeeMore(prev => !prev)
     onSeeMore && onSeeMore()
   }
 
@@ -142,9 +142,8 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
                 type="button"
                 className="seeMoreOnly"
                 onClick={handleSeeMore}
-                disabled={showSeeMore}
               >
-                {showSeeMore ? 'NO MORE RECENT CHATS' : <>SEE MORE <span>+</span></>}
+                {showSeeMore ? 'SHOW LESS' : <>SEE MORE <span>+</span></>}
               </button>
             )}
           </div>
