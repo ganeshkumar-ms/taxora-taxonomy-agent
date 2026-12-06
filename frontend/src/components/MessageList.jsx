@@ -67,6 +67,10 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
             <textarea
               className="userInlineTextarea"
               value={draft}
+              onFocus={e => {
+                const len = e.currentTarget.value.length
+                e.currentTarget.setSelectionRange(len, len)
+              }}
               onChange={e => setDraft(e.target.value)}
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
