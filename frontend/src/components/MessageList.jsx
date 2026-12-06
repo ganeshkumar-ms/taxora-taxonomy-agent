@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ThinkingBubble from './ThinkingBubble.jsx'
 import ClassificationResult from './ClassificationResult.jsx'
 
@@ -10,7 +10,8 @@ function formatBytes(bytes) {
   return (kb / 1024).toFixed(1) + ' MB'
 }
 
-function UserBubble({ msg, onOpenDocument }) {
+function UserBubble({ msg, onOpenDocument, onEditInput }) {
+  const [copied, setCopied] = useState(false)
   // Support both new msg.file object and legacy "[File: name.ext]" text
   let file = msg.file
   let content = msg.content || ''
@@ -51,7 +52,37 @@ function UserBubble({ msg, onOpenDocument }) {
           </div>
         </button>
       )}
-      {content && <div className="userMessageText">{content}</div>}
+      {content && String(content).trim() && (
+        <>
+          <div className="userMessageText">{content}</div>
+          <div className="userMsgActions">
+            <button
+              type="button"
+              className={`userMsgActionBtn${copied ? ' copied' : ''}`}
+              onClick={() => {
+                const clean = String(content).trim()
+                if (!clean) return
+                navigator.clipboard?.writeText(clean).catch(() => {})
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              }}
+              title="Copy input"
+              aria-label="Copy input"
+            >
+              {copied ? '✓ Copied' : 'Copy'}
+            </button>
+            <button
+              type="button"
+              className="userMsgActionBtn"
+              onClick={() => onEditInput && onEditInput(String(content).trim())}
+              title="Edit input"
+              aria-label="Edit input"
+            >
+              Edit
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -269,7 +300,7 @@ function AiChatBubble({ msg, onOpenDocument }) {
   )
 }
 
-export default function MessageList({ messages, onFeedback, onSuggestionClick, onOpenDocument }) {
+export default function MessageList({ messages, onFeedback, onSuggestionClick, onOpenDocument, onEditInput }) {
   const listRef = useRef(null)
   const prevLastRoleRef = useRef(null)
 
@@ -324,7 +355,7 @@ export default function MessageList({ messages, onFeedback, onSuggestionClick, o
       )}
       {messages.map((msg, i) => {
         if (msg.role === 'user') {
-          return <UserBubble key={i} msg={msg} onOpenDocument={onOpenDocument} />
+          return <UserBubble key={i} msg={msg} onOpenDocument={onOpenDocument} onEditInput={onEditInput} />
         }
         if (msg.role === 'thinking') {
           return <ThinkingBubble key={i} />

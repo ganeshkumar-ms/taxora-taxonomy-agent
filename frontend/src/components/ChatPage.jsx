@@ -23,6 +23,7 @@ export default function ChatPage({
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
   const [viewerDoc, setViewerDoc] = useState(null)
+  const [draftEdit, setDraftEdit] = useState(null)
   const messages = session?.messages || []
   const title = session?.title || 'New conversation'
 
@@ -122,9 +123,10 @@ export default function ChatPage({
             onFeedback={onFeedback}
             onSuggestionClick={onSuggestionClick}
             onOpenDocument={openDocument}
+            onEditInput={(text) => setDraftEdit({ text, nonce: Date.now() })}
           />
 
-          <Composer onSend={onSend} />
+          <Composer onSend={onSend} draftEdit={draftEdit} />
         </main>
         <DocumentViewer doc={viewerDoc} onClose={() => setViewerDoc(null)} />
       </div>

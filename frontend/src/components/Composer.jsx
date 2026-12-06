@@ -1,9 +1,17 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
-export default function Composer({ onSend }) {
+export default function Composer({ onSend, draftEdit }) {
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
   const fileRef = useRef(null)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    if (draftEdit && typeof draftEdit.text === 'string') {
+      setText(draftEdit.text)
+      setTimeout(() => inputRef.current?.focus(), 0)
+    }
+  }, [draftEdit])
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -59,6 +67,7 @@ export default function Composer({ onSend }) {
             </svg>
           </button>
           <input
+            ref={inputRef}
             value={text}
             onChange={e => setText(e.target.value)}
             placeholder="Message TAXORA..."
