@@ -37,7 +37,7 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
     <div className="userMsgGroup">
       <div
         className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}
-        style={editing && editSize?.width ? { width: `${editSize.width}px` } : undefined}
+        style={editing && editSize?.width ? { boxSizing: 'border-box', width: `${editSize.width}px`, minWidth: `${editSize.width}px`, maxWidth: `${editSize.width}px` } : undefined}
       >
         {hasFile && (
           <button
@@ -152,7 +152,7 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
                   const textEl = grp?.querySelector('.userMessageText')
                   const bRect = bubbleEl?.getBoundingClientRect()
                   const tRect = textEl?.getBoundingClientRect()
-                  setEditSize(bRect && tRect ? { width: Math.ceil(bRect.width), height: Math.ceil(tRect.height) } : null)
+                  setEditSize(bRect ? { width: bRect.width, height: tRect ? tRect.height : Math.max(22, bRect.height - 20) } : null)
                   setDraft(String(content).trim())
                   setEditing(true)
                 }}
