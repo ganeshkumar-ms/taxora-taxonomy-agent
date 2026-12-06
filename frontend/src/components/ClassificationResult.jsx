@@ -262,21 +262,23 @@ export default function ClassificationResult({ data, onSuggestionClick, onOpenDo
               : isRedacted
               ? 'rgba(52, 211, 153, 0.16)'
               : 'rgba(52, 211, 153, 0.16)',
-            color: isBlocked ? '#f87171' : isRedacted ? '#34d399' : '#34d399',
+            color: isBlocked ? '#f87171' : guardrails?.risk_flags?.length > 0 ? '#fbbf24' : '#34d399',
             border: isBlocked
               ? '1px solid rgba(239, 68, 68, 0.6)'
-              : isRedacted
-              ? '1px solid rgba(52, 211, 153, 0.45)'
+              : guardrails?.risk_flags?.length > 0
+              ? '1px solid rgba(251, 191, 36, 0.55)'
               : '1px solid rgba(52, 211, 153, 0.45)'
           }}
         >
           <span>🛡️</span>
           <span>
             {isBlocked
-              ? `Guardrails: Blocked (${guardrails.triggered_rule || 'Policy Violation'})`
+              ? `Blocked: ${guardrails.triggered_rule || 'Policy Violation'}`
+              : guardrails?.risk_flags?.length > 0
+              ? `Review Needed: ${guardrails.risk_flags.map(f => f.flag_code).join(', ')}`
               : isRedacted
-              ? `Guardrails: ${guardrails.redacted_count} Secret(s) Masked`
-              : 'Guardrails: Passed · Verified Safe'}
+              ? `${guardrails.redacted_count} Secret(s) Masked`
+              : 'Verification: Passed'}
           </span>
           <span style={{ opacity: 0.75, fontSize: '10px' }}>{showGuardrailDetails ? '▲' : '▼'}</span>
         </button>
