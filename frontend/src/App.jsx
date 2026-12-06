@@ -654,7 +654,18 @@ export default function App() {
     const existing = sessions.find(s => s.id === currentSessionId)
     if (!existing) return
     const truncated = existing.messages.slice(0, msgIndex)
-    setSessions(prev => prev.map(s => s.id === currentSessionId ? { ...s, messages: truncated } : s))
+    setSessions(prev => prev.map(s => {
+      if (s.id !== currentSessionId) return s
+      if (msgIndex === 0 && !s.titleLocked) {
+        return {
+          ...s,
+          title: formatSmartTitle(clean, null),
+          hasTopicTitle: !isGenericGreeting(clean),
+          messages: truncated,
+        }
+      }
+      return { ...s, messages: truncated }
+    }))
     sendMessage(clean, null, truncated)
   }
 
