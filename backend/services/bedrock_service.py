@@ -573,6 +573,23 @@ def classify(text: str, conversation_history: list) -> dict:
                 "guardrails": guardrails_info,
                 "memory": memory_info,
             }
+        from .enterprise_security import classify_user_intent
+        has_hist_doc = any(len(str(m.get('content', ''))) > 120 for m in (conversation_history or []))
+        intent_res = classify_user_intent(
+            safe_text,
+            agent_id='taxora',
+            has_document=has_hist_doc,
+            is_followup_on_active_doc=has_hist_doc,
+        )
+        if intent_res['intent'] == 'clarify':
+            return {
+                "type": "chat",
+                "message": intent_res['clarification_message'],
+                "guardrails": guardrails_info,
+                "memory": memory_info,
+            }
+        if intent_res.get('corrections'):
+            safe_text = f"{safe_text}\n(Interpreted request: {intent_res['normalized_text']})"
 
     user_has_comparison_or_memory_ref = any(k in safe_text.lower() for k in (
         'compare', 'difference', 'versus', ' vs ', 'both files', 'both documents',
