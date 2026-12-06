@@ -330,6 +330,19 @@ export default function ClassificationResult({ data, onSuggestionClick, onOpenDo
           <div style={{ color: '#cbd5e1', marginBottom: '8px', lineHeight: '1.5' }}>
             {guardrails.summary}
           </div>
+          {guardrails?.risk_flags?.length > 0 && (
+            <div style={{ marginBottom: '8px', padding: '8px 10px', borderRadius: '8px', background: 'rgba(251, 191, 36, 0.08)', border: '1px solid rgba(251, 191, 36, 0.35)' }}>
+              <div style={{ fontWeight: 700, color: '#fbbf24', marginBottom: '4px' }}>Human Review Flags ({guardrails.risk_flags.length})</div>
+              <ul style={{ margin: 0, paddingLeft: '18px', display: 'grid', gap: '4px', color: '#e2e8f0' }}>
+                {guardrails.risk_flags.map((rf, idx) => (
+                  <li key={idx}>
+                    <strong style={{ color: '#fde68a' }}>{rf.flag_code}</strong>{rf.severity ? ` [${rf.severity}]` : ''}: {rf.description}
+                    {rf.evidence ? <div style={{ fontSize: '11px', color: '#94a3b8' }}>Evidence: {rf.evidence}</div> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {guardrails.policy_justification && (
             <div style={{ fontSize: '12px', color: '#cbd5e1', background: 'rgba(255,255,255,0.03)', padding: '6px 10px', borderRadius: '7px', marginBottom: '8px', borderLeft: '3px solid #64dbff' }}>
               <strong>Data Privacy Policy:</strong> {guardrails.policy_justification}
