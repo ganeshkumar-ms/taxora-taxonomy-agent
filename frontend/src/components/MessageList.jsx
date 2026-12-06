@@ -14,6 +14,7 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
+  const [editSize, setEditSize] = useState(null)
   // Support both new msg.file object and legacy "[File: name.ext]" text
   let file = msg.file
   let content = msg.content || ''
@@ -34,7 +35,10 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
 
   return (
     <div className="userMsgGroup">
-      <div className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}>
+      <div
+        className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}
+        style={editing && editSize?.width ? { width: `${editSize.width}px` } : undefined}
+      >
         {hasFile && (
           <button
             type="button"
@@ -58,31 +62,42 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
           </button>
         )}
         {editing ? (
-          <div className="userInlineEdit">
-            <textarea
-              className="userInlineTextarea"
-              value={draft}
-              onChange={e => setDraft(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  const clean = draft.trim()
-                  if (clean && onEditMessage) {
-                    setEditing(false)
-                    onEditMessage(msgIndex, clean)
-                  }
-                } else if (e.key === 'Escape') {
+          <textarea
+            className="userInlineTextarea"
+            style={editSize?.height ? { height: `${editSize.height}px` } : undefined}
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                const clean = draft.trim()
+                if (clean && onEditMessage) {
                   setEditing(false)
+                  setEditSize(null)
+                  onEditMessage(msgIndex, clean)
                 }
-              }}
-              rows={Math.min(6, Math.max(2, draft.split('\n').length))}
-              autoFocus
-            />
-            <div className="userInlineEditActions">
+              } else if (e.key === 'Escape') {
+                setEditing(false)
+                setEditSize(null)
+              }
+            }}
+            autoFocus
+          />
+        ) : (
+          hasUserText && <div className="userMessageText">{content}</div>
+        )}
+      </div>
+      {hasUserText && (
+        <div className="userMsgActions">
+          {editing ? (
+            <>
               <button
                 type="button"
                 className="userInlineCancelBtn"
-                onClick={() => setEditing(false)}
+                onClick={() => {
+                  setEditing(false)
+                  setEditSize(null)
+                }}
               >
                 Cancel
               </button>
@@ -94,59 +109,63 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
                   const clean = draft.trim()
                   if (clean && onEditMessage) {
                     setEditing(false)
+                    setEditSize(null)
                     onEditMessage(msgIndex, clean)
                   }
                 }}
               >
                 Send
               </button>
-            </div>
-          </div>
-        ) : (
-          hasUserText && <div className="userMessageText">{content}</div>
-        )}
-      </div>
-      {hasUserText && !editing && (
-        <div className="userMsgActions">
-          <button
-            type="button"
-            className={`userMsgActionBtn${copied ? ' copied' : ''}`}
-            onClick={() => {
-              const clean = String(content).trim()
-              if (!clean) return
-              navigator.clipboard?.writeText(clean).catch(() => {})
-              setCopied(true)
-              setTimeout(() => setCopied(false), 1500)
-            }}
-            title={copied ? 'Copied' : 'Copy'}
-            aria-label="Copy"
-          >
-            {copied ? (
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-            )}
-          </button>
-          <button
-            type="button"
-            className="userMsgActionBtn"
-            onClick={() => {
-              setDraft(String(content).trim())
-              setEditing(true)
-            }}
-            title="Edit"
-            aria-label="Edit"
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-            </svg>
-          </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`userMsgActionBtn${copied ? ' copied' : ''}`}
+                onClick={() => {
+                  const clean = String(content).trim()
+                  if (!clean) return
+                  navigator.clipboard?.writeText(clean).catch(() => {})
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1500)
+                }}
+                title={copied ? 'Copied' : 'Copy'}
+                aria-label="Copy"
+              >
+                {copied ? (
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </button>
+              <button
+                type="button"
+                className="userMsgActionBtn"
+                onClick={e => {
+                  const grp = e.currentTarget.closest('.userMsgGroup')
+                  const bubbleEl = grp?.querySelector('.bubble.user')
+                  const textEl = grp?.querySelector('.userMessageText')
+                  const bRect = bubbleEl?.getBoundingClientRect()
+                  const tRect = textEl?.getBoundingClientRect()
+                  setEditSize(bRect && tRect ? { width: Math.ceil(bRect.width), height: Math.ceil(tRect.height) } : null)
+                  setDraft(String(content).trim())
+                  setEditing(true)
+                }}
+                title="Edit"
+                aria-label="Edit"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
