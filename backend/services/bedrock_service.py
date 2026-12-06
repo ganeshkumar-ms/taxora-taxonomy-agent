@@ -551,8 +551,10 @@ def classify(text: str, conversation_history: list) -> dict:
 
     is_new_file = any(tag in text for tag in ('[NEW FILE TO CLASSIFY:', '[Document:', '[NEW DOCUMENT'))
 
-    # 1. Run Security & Privacy Guardrails BEFORE processing or calling Bedrock
-    guardrail_check = guardrail_service.inspect_and_sanitize(text, is_document=is_new_file)
+    # 1. Run Security & Privacy Guardrails ONLY on user/document content (strip internal INSTRUCTION wrapper before ML scan)
+    doc_part, sep, instr_part = text.partition('\nINSTRUCTION:')
+    text_to_scan = doc_part if (is_new_file and sep) else text
+    guardrail_check = guardrail_service.inspect_and_sanitize(text_to_scan, is_document=is_new_file)
     if guardrail_check['blocked']:
         return {
             "type": "chat",
@@ -561,7 +563,7 @@ def classify(text: str, conversation_history: list) -> dict:
             "memory": memory_info,
         }
 
-    safe_text = guardrail_check['sanitized_text']
+    safe_text = guardrail_check['sanitized_text'] + (sep + instr_part if (is_new_file and sep) else '')
     guardrails_info = guardrail_check['guardrails']
 
     if not is_new_file:
