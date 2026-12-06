@@ -538,6 +538,13 @@ export default function App() {
 
   // Sends a message. A blank draft is only stored once the first message is sent.
   function sendMessage(text, file) {
+    let clean = (text || '').trim()
+    if (/^(?:retry|try\s+again|resend|re-?run)[\s!.,?]*$/i.test(clean) && !file && window.__lastAgentSubmit) {
+      text = window.__lastAgentSubmit.text || clean
+      file = window.__lastAgentSubmit.file || null
+    } else if (clean || file) {
+      window.__lastAgentSubmit = { text: clean, file: file || null }
+    }
     if (!text && !file) return
 
     const existing = sessions.find(s => s.id === currentSessionId)
