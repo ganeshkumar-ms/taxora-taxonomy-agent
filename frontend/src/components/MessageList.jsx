@@ -28,60 +28,74 @@ function UserBubble({ msg, onOpenDocument, onEditInput }) {
   const fileExt = fileName.split('.').pop()?.toUpperCase() || 'FILE'
   const sizeText = file?.size_bytes ? formatBytes(file.size_bytes) : (file?.size ? formatBytes(file.size) : fileExt)
 
+  const hasUserText = Boolean(content && String(content).trim())
+
   return (
-    <div className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}>
-      {hasFile && (
-        <button
-          type="button"
-          className="userFileCard userFileClickable"
-          onClick={() => onOpenDocument && onOpenDocument(file)}
-          title="Open document"
-        >
-          <div className="userFileHeader">
-            <div className="userFileLeft">
-              <span className="userFileIcon" aria-hidden="true">📄</span>
-              <div className="userFileInfo">
-                <span className="userFileName" title={fileName}>{fileName}</span>
-                <span className="userFileMeta">
-                  {sizeText}
-                  {file?.pages ? ` · ${file.pages} page${file.pages > 1 ? 's' : ''}` : ''}
-                </span>
+    <div className="userMsgGroup">
+      <div className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}>
+        {hasFile && (
+          <button
+            type="button"
+            className="userFileCard userFileClickable"
+            onClick={() => onOpenDocument && onOpenDocument(file)}
+            title="Open document"
+          >
+            <div className="userFileHeader">
+              <div className="userFileLeft">
+                <span className="userFileIcon" aria-hidden="true">📄</span>
+                <div className="userFileInfo">
+                  <span className="userFileName" title={fileName}>{fileName}</span>
+                  <span className="userFileMeta">
+                    {sizeText}
+                    {file?.pages ? ` · ${file.pages} page${file.pages > 1 ? 's' : ''}` : ''}
+                  </span>
+                </div>
               </div>
+              <span className="userFileViewBtn">Open ↗</span>
             </div>
-            <span className="userFileViewBtn">Open ↗</span>
-          </div>
-        </button>
-      )}
-      {content && String(content).trim() && (
-        <>
-          <div className="userMessageText">{content}</div>
-          <div className="userMsgActions">
-            <button
-              type="button"
-              className={`userMsgActionBtn${copied ? ' copied' : ''}`}
-              onClick={() => {
-                const clean = String(content).trim()
-                if (!clean) return
-                navigator.clipboard?.writeText(clean).catch(() => {})
-                setCopied(true)
-                setTimeout(() => setCopied(false), 1500)
-              }}
-              title="Copy input"
-              aria-label="Copy input"
-            >
-              {copied ? '✓ Copied' : 'Copy'}
-            </button>
-            <button
-              type="button"
-              className="userMsgActionBtn"
-              onClick={() => onEditInput && onEditInput(String(content).trim())}
-              title="Edit input"
-              aria-label="Edit input"
-            >
-              Edit
-            </button>
-          </div>
-        </>
+          </button>
+        )}
+        {hasUserText && <div className="userMessageText">{content}</div>}
+      </div>
+      {hasUserText && (
+        <div className="userMsgActions">
+          <button
+            type="button"
+            className={`userMsgActionBtn${copied ? ' copied' : ''}`}
+            onClick={() => {
+              const clean = String(content).trim()
+              if (!clean) return
+              navigator.clipboard?.writeText(clean).catch(() => {})
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1500)
+            }}
+            title={copied ? 'Copied' : 'Copy'}
+            aria-label="Copy"
+          >
+            {copied ? (
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
+            className="userMsgActionBtn"
+            onClick={() => onEditInput && onEditInput(String(content).trim())}
+            title="Edit"
+            aria-label="Edit"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </button>
+        </div>
       )}
     </div>
   )
