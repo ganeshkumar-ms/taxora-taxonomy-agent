@@ -35,10 +35,7 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
 
   return (
     <div className="userMsgGroup">
-      <div
-        className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}
-        style={editing && editSize?.width ? { boxSizing: 'border-box', width: `${editSize.width}px`, minWidth: `${editSize.width}px`, maxWidth: `${editSize.width}px` } : undefined}
-      >
+      <div className={`bubble user${hasFile ? ' userBubbleWithFile' : ''}`}>
         {hasFile && (
           <button
             type="button"
@@ -62,27 +59,32 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
           </button>
         )}
         {editing ? (
-          <textarea
-            className="userInlineTextarea"
-            style={editSize?.height ? { height: `${editSize.height}px` } : undefined}
-            value={draft}
-            onChange={e => setDraft(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                const clean = draft.trim()
-                if (clean && onEditMessage) {
+          <div
+            className="userInlineWrap"
+            style={editSize ? { minWidth: `${editSize.innerWidth}px`, minHeight: `${editSize.height}px` } : undefined}
+          >
+            <div className="userInlineMirror" aria-hidden="true">{draft + '\u200b'}</div>
+            <textarea
+              className="userInlineTextarea"
+              value={draft}
+              onChange={e => setDraft(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  const clean = draft.trim()
+                  if (clean && onEditMessage) {
+                    setEditing(false)
+                    setEditSize(null)
+                    onEditMessage(msgIndex, clean)
+                  }
+                } else if (e.key === 'Escape') {
                   setEditing(false)
                   setEditSize(null)
-                  onEditMessage(msgIndex, clean)
                 }
-              } else if (e.key === 'Escape') {
-                setEditing(false)
-                setEditSize(null)
-              }
-            }}
-            autoFocus
-          />
+              }}
+              autoFocus
+            />
+          </div>
         ) : (
           hasUserText && <div className="userMessageText">{content}</div>
         )}
@@ -150,9 +152,8 @@ function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
                   const grp = e.currentTarget.closest('.userMsgGroup')
                   const bubbleEl = grp?.querySelector('.bubble.user')
                   const textEl = grp?.querySelector('.userMessageText')
-                  const bRect = bubbleEl?.getBoundingClientRect()
                   const tRect = textEl?.getBoundingClientRect()
-                  setEditSize(bRect ? { width: bRect.width, height: tRect ? tRect.height : Math.max(22, bRect.height - 20) } : null)
+                  setEditSize(tRect ? { innerWidth: tRect.width, height: tRect.height } : null)
                   setDraft(String(content).trim())
                   setEditing(true)
                 }}
