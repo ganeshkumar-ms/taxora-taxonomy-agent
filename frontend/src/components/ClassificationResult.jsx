@@ -275,7 +275,7 @@ export default function ClassificationResult({ data, onSuggestionClick, onOpenDo
             {isBlocked
               ? `Blocked: ${guardrails.triggered_rule || 'Policy Violation'}`
               : guardrails?.risk_flags?.length > 0
-              ? `Review Needed: ${guardrails.risk_flags.map(f => f.flag_code).join(', ')}`
+              ? `Review Needed (${guardrails.risk_flags.length} ${guardrails.risk_flags.length === 1 ? 'Flag' : 'Flags'})`
               : isRedacted
               ? `${guardrails.redacted_count} Secret(s) Masked`
               : 'Verification: Passed'}
