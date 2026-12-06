@@ -15,6 +15,7 @@ export default function ChatPage({
   onNew,
   onLoadSession,
   onSend,
+  onEditMessage,
   onFeedback,
   onSuggestionClick,
   onRename,
@@ -123,10 +124,10 @@ export default function ChatPage({
             onFeedback={onFeedback}
             onSuggestionClick={onSuggestionClick}
             onOpenDocument={openDocument}
-            onEditInput={(text) => setDraftEdit({ text, nonce: Date.now() })}
+            onEditMessage={onEditMessage}
           />
 
-          <Composer onSend={onSend} draftEdit={draftEdit} />
+          <Composer onSend={onSend} />
         </main>
         <DocumentViewer doc={viewerDoc} onClose={() => setViewerDoc(null)} />
       </div>

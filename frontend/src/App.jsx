@@ -539,7 +539,7 @@ export default function App() {
   }
 
   // Sends a message. A blank draft is only stored once the first message is sent.
-  function sendMessage(text, file) {
+  function sendMessage(text, file, baseMessagesOverride = null) {
     let clean = (text || '').trim()
     if (/^(?:retry|try\s+again|resend|re-?run)[\s!.,?]*$/i.test(clean) && !file && window.__lastAgentSubmit) {
       text = window.__lastAgentSubmit.text || clean
@@ -561,7 +561,8 @@ export default function App() {
       type: file.name.split('.').pop()?.toUpperCase() || 'FILE'
     } : null
 
-    const history = buildHistory(existing.messages)
+    const baseMessages = baseMessagesOverride !== null ? baseMessagesOverride : existing.messages
+    const history = buildHistory(baseMessages)
     const userMsg = { role: 'user', content: text || '', file: fileMeta }
     const thinkingMsg = { role: 'thinking', content: '' }
     const sessionId = existing.id
@@ -574,7 +575,7 @@ export default function App() {
         nextTitle = formatSmartTitle(text, file?.name)
         nextHasTopic = true
       }
-      return { ...s, title: nextTitle, hasTopicTitle: nextHasTopic, messages: [...s.messages, userMsg, thinkingMsg] }
+      return { ...s, title: nextTitle, hasTopicTitle: nextHasTopic, messages: [...baseMessages, userMsg, thinkingMsg] }
     }))
 
     Promise.all([
@@ -647,6 +648,16 @@ export default function App() {
     sendMessage(text, null)
   }
 
+  function handleEditMessage(msgIndex, newText) {
+    const clean = String(newText || '').trim()
+    if (!clean) return
+    const existing = sessions.find(s => s.id === currentSessionId)
+    if (!existing) return
+    const truncated = existing.messages.slice(0, msgIndex)
+    setSessions(prev => prev.map(s => s.id === currentSessionId ? { ...s, messages: truncated } : s))
+    sendMessage(clean, null, truncated)
+  }
+
   return (
     <div className="app">
       <AuroraBackground />
@@ -670,6 +681,7 @@ export default function App() {
           onNew={newSession}
           onLoadSession={loadSession}
           onSend={sendMessage}
+          onEditMessage={handleEditMessage}
           onFeedback={handleFeedback}
           onSuggestionClick={handleSuggestionClick}
           onRename={renameSession}

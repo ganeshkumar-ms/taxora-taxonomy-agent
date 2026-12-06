@@ -10,8 +10,10 @@ function formatBytes(bytes) {
   return (kb / 1024).toFixed(1) + ' MB'
 }
 
-function UserBubble({ msg, onOpenDocument, onEditInput }) {
+function UserBubble({ msg, msgIndex, onOpenDocument, onEditMessage }) {
   const [copied, setCopied] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
   // Support both new msg.file object and legacy "[File: name.ext]" text
   let file = msg.file
   let content = msg.content || ''
@@ -55,9 +57,56 @@ function UserBubble({ msg, onOpenDocument, onEditInput }) {
             </div>
           </button>
         )}
-        {hasUserText && <div className="userMessageText">{content}</div>}
+        {editing ? (
+          <div className="userInlineEdit">
+            <textarea
+              className="userInlineTextarea"
+              value={draft}
+              onChange={e => setDraft(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  const clean = draft.trim()
+                  if (clean && onEditMessage) {
+                    setEditing(false)
+                    onEditMessage(msgIndex, clean)
+                  }
+                } else if (e.key === 'Escape') {
+                  setEditing(false)
+                }
+              }}
+              rows={Math.min(6, Math.max(2, draft.split('\n').length))}
+              autoFocus
+            />
+            <div className="userInlineEditActions">
+              <button
+                type="button"
+                className="userInlineCancelBtn"
+                onClick={() => setEditing(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="userInlineSaveBtn"
+                disabled={!draft.trim()}
+                onClick={() => {
+                  const clean = draft.trim()
+                  if (clean && onEditMessage) {
+                    setEditing(false)
+                    onEditMessage(msgIndex, clean)
+                  }
+                }}
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        ) : (
+          hasUserText && <div className="userMessageText">{content}</div>
+        )}
       </div>
-      {hasUserText && (
+      {hasUserText && !editing && (
         <div className="userMsgActions">
           <button
             type="button"
@@ -86,7 +135,10 @@ function UserBubble({ msg, onOpenDocument, onEditInput }) {
           <button
             type="button"
             className="userMsgActionBtn"
-            onClick={() => onEditInput && onEditInput(String(content).trim())}
+            onClick={() => {
+              setDraft(String(content).trim())
+              setEditing(true)
+            }}
             title="Edit"
             aria-label="Edit"
           >
@@ -314,7 +366,7 @@ function AiChatBubble({ msg, onOpenDocument }) {
   )
 }
 
-export default function MessageList({ messages, onFeedback, onSuggestionClick, onOpenDocument, onEditInput }) {
+export default function MessageList({ messages, onFeedback, onSuggestionClick, onOpenDocument, onEditMessage }) {
   const listRef = useRef(null)
   const prevLastRoleRef = useRef(null)
 
@@ -369,7 +421,7 @@ export default function MessageList({ messages, onFeedback, onSuggestionClick, o
       )}
       {messages.map((msg, i) => {
         if (msg.role === 'user') {
-          return <UserBubble key={i} msg={msg} onOpenDocument={onOpenDocument} onEditInput={onEditInput} />
+          return <UserBubble key={i} msg={msg} msgIndex={i} onOpenDocument={onOpenDocument} onEditMessage={onEditMessage} />
         }
         if (msg.role === 'thinking') {
           return <ThinkingBubble key={i} />
