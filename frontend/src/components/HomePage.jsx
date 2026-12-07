@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function formatTimestamp(ts) {
   if (!ts) return ''
@@ -25,6 +25,42 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
   const [file, setFile] = useState(null)
   const [showSeeMore, setShowSeeMore] = useState(false)
   const fileRef = useRef(null)
+
+  useEffect(() => {
+    const extractFiles = (dt) => {
+      if (!dt) return []
+      if (dt.files && dt.files.length > 0) return Array.from(dt.files)
+      if (dt.items) {
+        return Array.from(dt.items).filter(it => it.kind === 'file').map(it => it.getAsFile()).filter(Boolean)
+      }
+      return []
+    }
+    const onDragOver = (e) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault()
+    }
+    const onDrop = (e) => {
+      const files = extractFiles(e.dataTransfer)
+      if (files.length > 0) {
+        e.preventDefault()
+        setFile(files[0])
+      }
+    }
+    const onPaste = (e) => {
+      const files = extractFiles(e.clipboardData)
+      if (files.length > 0) {
+        e.preventDefault()
+        setFile(files[0])
+      }
+    }
+    window.addEventListener('dragover', onDragOver)
+    window.addEventListener('drop', onDrop)
+    window.addEventListener('paste', onPaste)
+    return () => {
+      window.removeEventListener('dragover', onDragOver)
+      window.removeEventListener('drop', onDrop)
+      window.removeEventListener('paste', onPaste)
+    }
+  }, [])
 
   const visibleSessions = showSeeMore ? sessions : sessions.slice(0, 3)
   const hasMore = sessions.length > 3
