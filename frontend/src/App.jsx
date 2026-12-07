@@ -499,6 +499,8 @@ export default function App() {
       'Could not process your request. Please try again.'
     if (errText.toLowerCase().includes('unreadable') || errText.includes('502')) {
       errText = 'I am ready to assist. Please try rephrasing your question or uploading your file.'
+    } else {
+      errText = `TAXORA encountered an error: ${errText}`
     }
     setSessions(prev => prev.map(s => {
       if (s.id !== sessionId) return s
