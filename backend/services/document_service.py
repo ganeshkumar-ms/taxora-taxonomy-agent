@@ -244,8 +244,9 @@ def _analyze_image_with_bedrock(file_bytes: bytes, ext: str) -> str:
         return ''
     try:
         import boto3, os
+        from botocore.config import Config
         region = os.getenv('AWS_DEFAULT_REGION') or os.getenv('AWS_REGION') or 'us-east-1'
-        br = boto3.client('bedrock-runtime', region_name=region)
+        br = boto3.client('bedrock-runtime', region_name=region, config=Config(read_timeout=16, connect_timeout=4, retries={'max_attempts': 0}))
         fmt = _detect_image_format(file_bytes, ext)
         res = br.converse(
             modelId='us.amazon.nova-pro-v1:0',
@@ -273,8 +274,9 @@ def _extract_pdf_with_bedrock(file_bytes: bytes) -> str:
         return ''
     try:
         import boto3, os
+        from botocore.config import Config
         region = os.getenv('AWS_DEFAULT_REGION') or os.getenv('AWS_REGION') or 'us-east-1'
-        br = boto3.client('bedrock-runtime', region_name=region)
+        br = boto3.client('bedrock-runtime', region_name=region, config=Config(read_timeout=16, connect_timeout=4, retries={'max_attempts': 0}))
         res = br.converse(
             modelId='us.amazon.nova-pro-v1:0',
             messages=[{
@@ -352,8 +354,9 @@ def _extract_large_pdf_with_bedrock_images(file_bytes: bytes) -> str:
             return ''
 
         import boto3, os
+        from botocore.config import Config
         region = os.getenv('AWS_DEFAULT_REGION') or os.getenv('AWS_REGION') or 'us-east-1'
-        br = boto3.client('bedrock-runtime', region_name=region)
+        br = boto3.client('bedrock-runtime', region_name=region, config=Config(read_timeout=16, connect_timeout=4, retries={'max_attempts': 0}))
         content_blocks = [
             {'image': {'format': fmt, 'source': {'bytes': img_b}}}
             for fmt, img_b in sampled_images
