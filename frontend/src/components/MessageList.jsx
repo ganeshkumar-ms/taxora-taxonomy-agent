@@ -439,7 +439,7 @@ export default function MessageList({ messages, onFeedback, onSuggestionClick, o
           </div>
           <b style={{ display: 'block', color: '#fff', fontSize: '18px' }}>Start a new taxonomy classification with TAXORA</b>
           <p style={{ fontSize: '14.5px', lineHeight: '1.65', marginTop: '10px', marginBottom: 0 }}>
-            Upload a document from any industry or paste content below to map its 5-level enterprise taxonomy path with per-level rationales and source traceability.
+            Upload a document from any industry to map its 5-level enterprise taxonomy path with per-level rationales and source traceability.
           </p>
         </div>
       )}

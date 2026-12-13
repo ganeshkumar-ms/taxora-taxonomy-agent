@@ -131,7 +131,7 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
                 value={inputText}
                 onChange={e => setInputText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Start with a thought, question, or idea..."
+                placeholder="Ask TAXORA or attach a document to classify..."
                 aria-label="Start conversation"
               />
               <button className="send" id="startBtn" aria-label="Send" onClick={handleStart}>

@@ -107,7 +107,7 @@ export default function Composer({ onSend, draftEdit }) {
             ref={inputRef}
             value={text}
             onChange={e => setText(e.target.value)}
-            placeholder="Message TAXORA..."
+            placeholder="Message TAXORA or attach a document..."
             maxLength={1000}
             autoComplete="off"
             aria-label="Message"
