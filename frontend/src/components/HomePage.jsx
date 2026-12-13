@@ -43,14 +43,14 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
       const files = extractFiles(e.dataTransfer)
       if (files.length > 0) {
         e.preventDefault()
-        setFile(files[0])
+        const _ok = guardSingleFile(files[0]); if (_ok) setFile(_ok)
       }
     }
     const onPaste = (e) => {
       const files = extractFiles(e.clipboardData)
       if (files.length > 0) {
         e.preventDefault()
-        setFile(files[0])
+        const _ok = guardSingleFile(files[0]); if (_ok) setFile(_ok)
       }
     }
     window.addEventListener('dragover', onDragOver)
