@@ -1,3 +1,4 @@
+import { ACCEPT_ATTR, guardSingleFile, guardFileList } from '../utils/filePolicy.js'
 import { useState, useRef, useEffect } from 'react'
 
 export default function Composer({ onSend, draftEdit }) {
@@ -61,7 +62,7 @@ export default function Composer({ onSend, draftEdit }) {
 
   function handleFileChange(e) {
     const f = e.target.files && e.target.files[0]
-    if (f) setFile(f)
+    const _ok = guardSingleFile(f); if (_ok) setFile(_ok); e.target.value = ""
   }
 
   return (
@@ -86,7 +87,7 @@ export default function Composer({ onSend, draftEdit }) {
       <div className="composer">
         <input autoComplete="off"
           ref={fileRef}
-          type="file"
+          type="file" accept={ACCEPT_ATTR}
           style={{ display: 'none' }}
           onChange={handleFileChange}
         />

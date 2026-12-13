@@ -1,3 +1,4 @@
+import { ACCEPT_ATTR, guardSingleFile, guardFileList } from '../utils/filePolicy.js'
 import { useEffect, useRef, useState } from 'react'
 
 function formatTimestamp(ts) {
@@ -82,7 +83,7 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
 
   function handleFileChange(e) {
     const f = e.target.files && e.target.files[0]
-    if (f) setFile(f)
+    const _ok = guardSingleFile(f); if (_ok) setFile(_ok); e.target.value = ""
   }
 
   function handleSeeMore() {
@@ -110,7 +111,7 @@ export default function HomePage({ sessions, onOpenChat, onSeeMore }) {
                 ref={fileRef}
                 className="fileInput"
                 id="startFile"
-                type="file"
+                type="file" accept={ACCEPT_ATTR}
                 onChange={handleFileChange}
               />
               <button
