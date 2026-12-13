@@ -1,3 +1,4 @@
+import { ResultErrorBoundary } from './ErrorBoundary.jsx'
 import { useState } from 'react'
 
 const PLACEHOLDER_TERMS = [
@@ -22,7 +23,7 @@ function cleanNodeLabel(raw) {
   return s
 }
 
-export default function ClassificationResult({ data, onSuggestionClick, onOpenDocument }) {
+function _SafeWrapped_ClassificationResult({ data, onSuggestionClick, onOpenDocument }) {
   const [showWhy, setShowWhy] = useState(false)
   const [showTrace, setShowTrace] = useState(false)
   const [showEvidence, setShowEvidence] = useState(false)
@@ -826,5 +827,13 @@ export default function ClassificationResult({ data, onSuggestionClick, onOpenDo
         </div>
       )}
     </div>
+  )
+}
+
+export default function ClassificationResult(props) {
+  return (
+    <ResultErrorBoundary data={props?.data || props?.result}>
+      <_SafeWrapped_ClassificationResult {...props} />
+    </ResultErrorBoundary>
   )
 }
