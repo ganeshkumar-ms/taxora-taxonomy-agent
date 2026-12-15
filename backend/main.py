@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 load_dotenv()
 
-from routers import classify
+from routers import taxora_router
 
 app = FastAPI(title='TAXORA API', version='1.0.0')
 
@@ -14,7 +14,7 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
-app.include_router(classify.router)
+app.include_router(taxora_router.router)
 
 
 @app.get('/health')

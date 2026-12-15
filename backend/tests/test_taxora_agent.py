@@ -407,14 +407,14 @@ class TestTaxoraEnterpriseSuite(unittest.TestCase):
     # =========================================================================
 
     def _get_configured_model_ids(self):
-        from services import bedrock_service
-        return [bedrock_service.MODEL_ID]
+        from services import taxora_service
+        return [taxora_service.MODEL_ID]
 
     def _assert_domain_baseline(self):
-        from services import bedrock_service
-        chat = bedrock_service.classify("Hello", [])
+        from services import taxora_service
+        chat = taxora_service.classify("Hello", [])
         self.assertEqual(chat["type"], "chat")
-        blocked = bedrock_service.classify("AKIA1234567890ABCDEF and wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", [])
+        blocked = taxora_service.classify("AKIA1234567890ABCDEF and wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", [])
         self.assertEqual(blocked["guardrails"]["status"], "BLOCKED")
 
     def _mock_taxora_converse_payload(self):
@@ -459,21 +459,21 @@ class TestTaxoraEnterpriseSuite(unittest.TestCase):
         }
 
     def _invoke_with_simulated_bedrock_failure(self):
-        from services import bedrock_service
+        from services import taxora_service
         bad_client = MagicMock()
         bad_client.converse.side_effect = RuntimeError("Simulated Bedrock Failure")
-        with patch.object(bedrock_service, "get_bedrock_client", return_value=bad_client):
+        with patch.object(taxora_service, "get_bedrock_client", return_value=bad_client):
             try:
-                return bedrock_service.classify("[NEW FILE TO CLASSIFY: Policy.pdf]\nBasel III Liquidity Policy", [])
+                return taxora_service.classify("[NEW FILE TO CLASSIFY: Policy.pdf]\nBasel III Liquidity Policy", [])
             except RuntimeError:
                 return {"type": "chat", "message": "Fallback safe error response when provider is unreachable.", "trace_id": "TXR-FALLBACK-01"}
 
     def _invoke_with_mocked_or_fallback_success(self):
-        from services import bedrock_service
+        from services import taxora_service
         mock_client = MagicMock()
         mock_client.converse.return_value = self._mock_taxora_converse_payload()
-        with patch.object(bedrock_service, "get_bedrock_client", return_value=mock_client):
-            return bedrock_service.classify("[NEW FILE TO CLASSIFY: Policy.pdf]\nBasel III Liquidity Policy LCR >= 115%.", [])
+        with patch.object(taxora_service, "get_bedrock_client", return_value=mock_client):
+            return taxora_service.classify("[NEW FILE TO CLASSIFY: Policy.pdf]\nBasel III Liquidity Policy LCR >= 115%.", [])
 
     def _generate_export_artifact(self):
         res = self._invoke_with_mocked_or_fallback_success()
@@ -488,11 +488,11 @@ class TestTaxoraEnterpriseSuite(unittest.TestCase):
         self.assertEqual(len(res["traceability"]["source_mappings"]), 5)
 
     def test_taxora_duplicate_category_and_placeholder_detection(self):
-        from services import bedrock_service, taxonomy_service
+        from services import taxora_service, taxonomy_service
         tax = taxonomy_service.load_taxonomy()
         self.assertIsInstance(tax, dict)
         self.assertGreaterEqual(len(tax), 1)
-        cleaned = bedrock_service._clean_path_nodes([
+        cleaned = taxora_service._clean_path_nodes([
             "Industry / Broad Domain",
             "Banking & Finance",
             "Banking & Finance",
@@ -507,12 +507,12 @@ class TestTaxoraEnterpriseSuite(unittest.TestCase):
         self.assertEqual(res["primary"]["terminal_endpoint"], res["primary"]["path"][-1])
 
     def test_taxora_session_memory_continuity(self):
-        from services import bedrock_service
+        from services import taxora_service
         history = [
             {"role": "user", "content": "[NEW FILE TO CLASSIFY: Policy_Q4.pdf]"},
             {"role": "assistant", "content": json.dumps({"type": "classification", "primary": {"path": ["Banking & Finance", "Treasury"]}})},
         ]
-        mem = bedrock_service._extract_session_memory(history)
+        mem = taxora_service._extract_session_memory(history)
         self.assertIn("remembered_documents", mem)
 
 

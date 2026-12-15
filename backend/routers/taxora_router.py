@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import uuid
 from urllib.parse import quote
-from services import bedrock_service, document_service, file_validation, viewer_service
+from services import taxora_service, document_service, file_validation, viewer_service
 from services.taxonomy_service import load_taxonomy
 from models.schemas import FeedbackRequest, FeedbackResponse
 
@@ -120,7 +120,7 @@ async def classify(
         raise HTTPException(status_code=400, detail='Please provide a document or text to classify.')
 
     try:
-        result = bedrock_service.classify(combined_text, effective_history)
+        result = taxora_service.classify(combined_text, effective_history)
     except Exception as e:
         # Graceful fallback: return as chat message rather than throwing 502
         result = {

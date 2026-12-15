@@ -11,7 +11,7 @@ from urllib.parse import unquote, quote
 
 import boto3
 from botocore.config import Config
-from services import bedrock_service, document_service, file_validation, viewer_service
+from services import taxora_service, document_service, file_validation, viewer_service
 from services.taxonomy_service import load_taxonomy
 
 TMP_UPLOADS = Path(tempfile.gettempdir()) / 'uploads'
@@ -385,7 +385,7 @@ def lambda_handler(event, context):
             return _json_response(400, {'detail': 'Please provide a document or text to classify.'})
 
         try:
-            result = bedrock_service.classify(combined_text, effective_history)
+            result = taxora_service.classify(combined_text, effective_history)
         except Exception as e:
             import traceback
             traceback.print_exc()
